@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎬 Movie Reviews & Sentiment Analysis</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎬 Movie Reviews & Sentiment Analysis</h1>
+            <p>Discover movie insights through AI-powered sentiment analysis</p>
+        </header>
+
+        <main>
+            <!-- Movie Search -->
+            <div class="card">
+                <h2>Find a Movie</h2>
+                <div class="search-section">
+                    <div class="input-group">
+                        <input type="text" id="movieSearch" placeholder="Search for a movie by title..." />
+                        <button id="searchBtn" class="btn btn-primary">Search</button>
+                    </div>
+                    <div id="searchResults" class="search-results" style="display: none;">
+                        <!-- Search results will be populated here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Movie Details -->
+            <div id="movieDetails" class="movie-details" style="display: none;">
+                <div class="card">
+                    <div class="movie-header">
+                        <div class="movie-info">
+                            <h2 id="movieTitle">Movie Title</h2>
+                            <p id="movieReleaseDate">Release Date</p>
+                            <div class="movie-stats">
+                                <div class="stat-item">
+                                    <span class="stat-label">Average Rating</span>
+                                    <span id="avgRating" class="stat-value">-</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-label">Total Reviews</span>
+                                    <span id="totalReviews" class="stat-value">-</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sentiment Overview -->
+                    <div class="sentiment-overview">
+                        <h3>Sentiment Analysis</h3>
+                        <div class="sentiment-meters">
+                            <div class="sentiment-meter">
+                                <div class="meter-label">Positive</div>
+                                <div class="meter-bar">
+                                    <div id="positiveMeter" class="meter-fill positive"></div>
+                                </div>
+                                <div id="positivePercent" class="meter-percent">0%</div>
+                            </div>
+                            <div class="sentiment-meter">
+                                <div class="meter-label">Neutral</div>
+                                <div class="meter-bar">
+                                    <div id="neutralMeter" class="meter-fill neutral"></div>
+                                </div>
+                                <div id="neutralPercent" class="meter-percent">0%</div>
+                            </div>
+                            <div class="sentiment-meter">
+                                <div class="meter-label">Negative</div>
+                                <div class="meter-bar">
+                                    <div id="negativeMeter" class="meter-fill negative"></div>
+                                </div>
+                                <div id="negativePercent" class="meter-percent">0%</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Section -->
+                    <div class="charts-section">
+                        <div class="chart-container">
+                            <h4>Sentiment Distribution</h4>
+                            <canvas id="sentimentChart"></canvas>
+                        </div>
+                        <div class="chart-container">
+                            <h4>Rating vs Sentiment</h4>
+                            <canvas id="ratingChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Top Keywords -->
+                    <div class="keywords-section">
+                        <h3>Top Keywords</h3>
+                        <div id="keywordsCloud" class="keywords-cloud">
+                            <!-- Keywords will be populated here -->
+                        </div>
+                    </div>
+
+                    <!-- Review Form -->
+                    <div class="review-form">
+                        <h3>Write a Review</h3>
+                        <form id="reviewForm">
+                            <div class="form-group">
+                                <label for="reviewRating">Rating (1-10)</label>
+                                <input type="range" id="reviewRating" min="1" max="10" value="5" />
+                                <div class="rating-display">
+                                    <span id="ratingValue">5</span>/10
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="reviewText">Your Review</label>
+                                <textarea id="reviewText" placeholder="Share your thoughts about this movie..." rows="4"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="reviewerName">Your Name (optional)</label>
+                                <input type="text" id="reviewerName" placeholder="Anonymous" />
+                            </div>
+                            <button type="submit" class="btn btn-primary">Submit Review</button>
+                        </form>
+                    </div>
+
+                    <!-- Sample Reviews -->
+                    <div class="reviews-section">
+                        <h3>Recent Reviews</h3>
+                        <div id="reviewsList" class="reviews-list">
+                            <!-- Reviews will be populated here -->
+                        </div>
+                        <button id="loadMoreReviews" class="btn btn-outline" style="display: none;">Load More Reviews</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loading State -->
+            <div id="loadingState" class="loading" style="display: none;">
+                <div class="spinner"></div>
+                <p>Loading movie data...</p>
+            </div>
+
+            <!-- Error State -->
+            <div id="errorState" class="error" style="display: none;">
+                <div class="error-icon">⚠️</div>
+                <p id="errorMessage"></p>
+            </div>
+        </main>
+
+        <footer>
+            <div class="footer-links">
+                <a href="index.html" class="btn btn-link">Back to Analyzer</a>
+                <a href="http://localhost:8000/docs" target="_blank" class="btn btn-link">API Documentation</a>
+            </div>
+            <p>&copy; 2024 Movie Review System</p>
+        </footer>
+    </div>
+
+    <script src="movie.js"></script>
+</body>
+</html>

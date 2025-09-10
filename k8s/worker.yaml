@@ -1,0 +1,127 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: movie-sentiment-worker
+  namespace: movie-sentiment
+  labels:
+    app: movie-sentiment-worker
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: movie-sentiment-worker
+  template:
+    metadata:
+      labels:
+        app: movie-sentiment-worker
+    spec:
+      containers:
+      - name: worker
+        image: movie-sentiment:latest
+        command: ["celery", "-A", "backend.tasks", "worker", "--loglevel=info", "--concurrency=2"]
+        env:
+        - name: DATABASE_URL
+          valueFrom:
+            configMapKeyRef:
+              name: movie-sentiment-config
+              key: DATABASE_URL
+        - name: REDIS_URL
+          valueFrom:
+            configMapKeyRef:
+              name: movie-sentiment-config
+              key: REDIS_URL
+        - name: TMDB_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: movie-sentiment-secrets
+              key: tmdb-api-key
+        - name: MLFLOW_TRACKING_URI
+          valueFrom:
+            configMapKeyRef:
+              name: movie-sentiment-config
+              key: MLFLOW_TRACKING_URI
+        - name: MODEL_TYPE
+          valueFrom:
+            configMapKeyRef:
+              name: movie-sentiment-config
+              key: MODEL_TYPE
+        - name: DEVICE
+          valueFrom:
+            configMapKeyRef:
+              name: movie-sentiment-config
+              key: DEVICE
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "500m"
+          limits:
+            memory: "1Gi"
+            cpu: "1000m"
+        volumeMounts:
+        - name: model-artifacts
+          mountPath: /app/backend/model/artifacts
+        - name: logs
+          mountPath: /app/logs
+      volumes:
+      - name: model-artifacts
+        persistentVolumeClaim:
+          claimName: model-artifacts-pvc
+      - name: logs
+        emptyDir: {}
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: movie-sentiment-beat
+  namespace: movie-sentiment
+  labels:
+    app: movie-sentiment-beat
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: movie-sentiment-beat
+  template:
+    metadata:
+      labels:
+        app: movie-sentiment-beat
+    spec:
+      containers:
+      - name: beat
+        image: movie-sentiment:latest
+        command: ["celery", "-A", "backend.tasks", "beat", "--loglevel=info"]
+        env:
+        - name: DATABASE_URL
+          valueFrom:
+            configMapKeyRef:
+              name: movie-sentiment-config
+              key: DATABASE_URL
+        - name: REDIS_URL
+          valueFrom:
+            configMapKeyRef:
+              name: movie-sentiment-config
+              key: REDIS_URL
+        - name: TMDB_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: movie-sentiment-secrets
+              key: tmdb-api-key
+        - name: MLFLOW_TRACKING_URI
+          valueFrom:
+            configMapKeyRef:
+              name: movie-sentiment-config
+              key: MLFLOW_TRACKING_URI
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "100m"
+          limits:
+            memory: "512Mi"
+            cpu: "200m"
+        volumeMounts:
+        - name: logs
+          mountPath: /app/logs
+      volumes:
+      - name: logs
+        emptyDir: {}

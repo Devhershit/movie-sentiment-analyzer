@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test - Movie Sentiment Analyzer</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 20px; border: 1px solid #ccc; }
+        button { padding: 10px 20px; margin: 5px; }
+        textarea { width: 100%; height: 100px; }
+        .result { margin: 10px 0; padding: 10px; background: #f0f0f0; }
+    </style>
+</head>
+<body>
+    <h1>Movie Sentiment Analyzer - Test Page</h1>
+    
+    <div class="test-section">
+        <h2>API Connection Test</h2>
+        <button onclick="testAPI()">Test API Connection</button>
+        <div id="apiResult" class="result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Sentiment Analysis Test</h2>
+        <textarea id="testText" placeholder="Enter text to analyze...">This movie is amazing!</textarea>
+        <br>
+        <button onclick="testSentiment()">Analyze Sentiment</button>
+        <div id="sentimentResult" class="result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Element Check</h2>
+        <button onclick="checkElements()">Check DOM Elements</button>
+        <div id="elementResult" class="result"></div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://127.0.0.1:8000';
+        
+        async function testAPI() {
+            const resultDiv = document.getElementById('apiResult');
+            try {
+                const response = await fetch(`${API_BASE_URL}/health`);
+                const data = await response.json();
+                resultDiv.innerHTML = `<strong>Success:</strong> ${JSON.stringify(data)}`;
+                resultDiv.style.background = '#d4edda';
+            } catch (error) {
+                resultDiv.innerHTML = `<strong>Error:</strong> ${error.message}`;
+                resultDiv.style.background = '#f8d7da';
+            }
+        }
+        
+        async function testSentiment() {
+            const resultDiv = document.getElementById('sentimentResult');
+            const text = document.getElementById('testText').value.trim();
+            
+            if (!text) {
+                resultDiv.innerHTML = '<strong>Error:</strong> Please enter some text';
+                resultDiv.style.background = '#f8d7da';
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/predict`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ text: text })
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                resultDiv.innerHTML = `<strong>Success:</strong> ${JSON.stringify(data, null, 2)}`;
+                resultDiv.style.background = '#d4edda';
+            } catch (error) {
+                resultDiv.innerHTML = `<strong>Error:</strong> ${error.message}`;
+                resultDiv.style.background = '#f8d7da';
+            }
+        }
+        
+        function checkElements() {
+            const resultDiv = document.getElementById('elementResult');
+            const elements = {
+                'analyzeBtn': document.getElementById('analyzeBtn'),
+                'reviewText': document.getElementById('reviewText'),
+                'batchMode': document.getElementById('batchMode'),
+                'results': document.getElementById('results')
+            };
+            
+            let result = '<strong>Element Check Results:</strong><br>';
+            for (const [name, element] of Object.entries(elements)) {
+                result += `${name}: ${element ? 'Found' : 'Not Found'}<br>`;
+            }
+            
+            resultDiv.innerHTML = result;
+            resultDiv.style.background = '#fff3cd';
+        }
+    </script>
+</body>
+</html>

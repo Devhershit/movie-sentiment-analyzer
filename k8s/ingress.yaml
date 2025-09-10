@@ -1,0 +1,102 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: movie-sentiment-ingress
+  namespace: movie-sentiment
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/rate-limit: "100"
+    nginx.ingress.kubernetes.io/rate-limit-window: "1m"
+    nginx.ingress.kubernetes.io/proxy-body-size: "10m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+spec:
+  tls:
+  - hosts:
+    - api.movie-sentiment.example.com
+    - movie-sentiment.example.com
+    secretName: movie-sentiment-tls
+  rules:
+  - host: api.movie-sentiment.example.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: movie-sentiment-api-service
+            port:
+              number: 8000
+  - host: movie-sentiment.example.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: movie-sentiment-frontend-service
+            port:
+              number: 80
+      - path: /api
+        pathType: Prefix
+        backend:
+          service:
+            name: movie-sentiment-api-service
+            port:
+              number: 8000
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: movie-sentiment-frontend-service
+  namespace: movie-sentiment
+  labels:
+    app: movie-sentiment-frontend
+spec:
+  selector:
+    app: movie-sentiment-frontend
+  ports:
+  - port: 80
+    targetPort: 80
+  type: ClusterIP
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: movie-sentiment-frontend
+  namespace: movie-sentiment
+  labels:
+    app: movie-sentiment-frontend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: movie-sentiment-frontend
+  template:
+    metadata:
+      labels:
+        app: movie-sentiment-frontend
+    spec:
+      containers:
+      - name: frontend
+        image: nginx:alpine
+        ports:
+        - containerPort: 80
+        volumeMounts:
+        - name: frontend-files
+          mountPath: /usr/share/nginx/html
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "50m"
+          limits:
+            memory: "128Mi"
+            cpu: "100m"
+      volumes:
+      - name: frontend-files
+        configMap:
+          name: movie-sentiment-frontend-config

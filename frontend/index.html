@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎬 Movie Sentiment Analyzer</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="description" content="Analyze movie reviews to determine sentiment using AI">
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Movie Sentiment">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- Icons -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/icon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/icon-16x16.png">
+    <link rel="apple-touch-icon" href="/icon-192x192.png">
+    
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="styles.css">
+    
+    <!-- GSAP CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-controls">
+                <button id="themeToggle" class="theme-toggle" aria-label="Toggle theme">
+                    <span class="theme-icon">🌙</span>
+                </button>
+                <button id="installBtn" class="install-btn" style="display: none;">
+                    Install App
+                </button>
+            </div>
+            <h1>🎬 Movie Sentiment Analyzer</h1>
+            <p>Analyze movie reviews to determine if they're positive or negative</p>
+        </header>
+
+        <main>
+            <div class="card">
+                <!-- Mode Toggle -->
+                <div class="mode-toggle">
+                    <label class="toggle-label">
+                        <input type="checkbox" id="batchMode">
+                        <span class="toggle-slider"></span>
+                        Batch Mode
+                    </label>
+                </div>
+
+                <!-- Single Review Mode -->
+                <div id="singleMode" class="input-section">
+                    <div class="input-group">
+                        <label for="reviewText">Movie Review:</label>
+                        <textarea 
+                            id="reviewText" 
+                            placeholder="Paste a movie review here..."
+                            rows="6"
+                        ></textarea>
+                    </div>
+                    
+                    <div class="button-group">
+                        <button id="analyzeBtn" class="btn btn-primary">Analyze</button>
+                        <button id="clearBtn" class="btn btn-secondary">Clear</button>
+                        <button id="sampleBtn" class="btn btn-outline">Sample Review</button>
+                    </div>
+                </div>
+
+                <!-- Batch Mode -->
+                <div id="batchMode" class="input-section" style="display: none;">
+                    <div class="input-group">
+                        <label for="batchText">Multiple Reviews (one per line):</label>
+                        <textarea 
+                            id="batchText" 
+                            placeholder="Enter multiple reviews, one per line..."
+                            rows="8"
+                        ></textarea>
+                    </div>
+                    
+                    <div class="button-group">
+                        <button id="batchAnalyzeBtn" class="btn btn-primary">Analyze All</button>
+                        <button id="batchClearBtn" class="btn btn-secondary">Clear</button>
+                        <button id="batchSampleBtn" class="btn btn-outline">Sample Reviews</button>
+                    </div>
+                </div>
+
+                <!-- Loading State -->
+                <div id="loadingState" class="loading" style="display: none;">
+                    <div class="spinner"></div>
+                    <p>Analyzing sentiment...</p>
+                </div>
+
+                <!-- Results -->
+                <div id="results" class="results" style="display: none;">
+                    <!-- Single result will be inserted here -->
+                </div>
+
+                <!-- Batch Results -->
+                <div id="batchResults" class="batch-results" style="display: none;">
+                    <h3>Batch Analysis Results</h3>
+                    <div class="results-table">
+                        <table id="batchTable">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Review</th>
+                                    <th>Sentiment</th>
+                                    <th>Confidence</th>
+                                    <th>Model</th>
+                                </tr>
+                            </thead>
+                            <tbody id="batchTableBody">
+                                <!-- Results will be inserted here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Error State -->
+                <div id="errorState" class="error" style="display: none;">
+                    <div class="error-icon">⚠️</div>
+                    <p id="errorMessage"></p>
+                </div>
+            </div>
+
+            <!-- Sample Reviews -->
+            <div class="sample-reviews">
+                <h3>Sample Reviews</h3>
+                <div class="sample-grid">
+                    <div class="sample-card positive">
+                        <h4>Positive</h4>
+                        <p>"This movie was absolutely amazing! The acting was superb and the storyline kept me engaged throughout. Highly recommend!"</p>
+                    </div>
+                    <div class="sample-card negative">
+                        <h4>Negative</h4>
+                        <p>"Terrible movie with poor acting and a confusing plot. Complete waste of time and money. Would not recommend to anyone."</p>
+                    </div>
+                    <div class="sample-card neutral">
+                        <h4>Mixed</h4>
+                        <p>"The cinematography was beautiful and the soundtrack was great, but the story was a bit slow and the ending was disappointing."</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <div class="footer-links">
+                <a href="movie.html" class="btn btn-link">Movie Reviews</a>
+                <button id="metricsBtn" class="btn btn-link">View Model Metrics</button>
+                <a href="http://localhost:8000/docs" target="_blank" class="btn btn-link">API Documentation</a>
+            </div>
+            <p>&copy; 2024 Movie Sentiment Analyzer</p>
+        </footer>
+    </div>
+
+    <!-- Metrics Modal -->
+    <div id="metricsModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Model Performance Metrics</h3>
+                <button id="closeMetrics" class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body" id="metricsContent">
+                <!-- Metrics will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="gsap.js"></script>
+    <script src="app.js"></script>
+    <script>
+        // PWA Installation
+        let deferredPrompt;
+        
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            const installBtn = document.getElementById('installBtn');
+            if (installBtn) {
+                installBtn.style.display = 'block';
+                installBtn.addEventListener('click', async () => {
+                    if (deferredPrompt) {
+                        deferredPrompt.prompt();
+                        const { outcome } = await deferredPrompt.userChoice;
+                        console.log(`User response to the install prompt: ${outcome}`);
+                        deferredPrompt = null;
+                        installBtn.style.display = 'none';
+                    }
+                });
+            }
+        });
+        
+        // Service Worker Registration
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then((registration) => {
+                        console.log('SW registered: ', registration);
+                    })
+                    .catch((registrationError) => {
+                        console.log('SW registration failed: ', registrationError);
+                    });
+            });
+        }
+        
+        // Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = themeToggle.querySelector('.theme-icon');
+        
+        // Load saved theme
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        updateThemeIcon(savedTheme);
+        
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcon(newTheme);
+            
+            // Animate theme transition
+            if (window.animationController) {
+                window.animationController.animateThemeTransition();
+            }
+        });
+        
+        function updateThemeIcon(theme) {
+            themeIcon.textContent = theme === 'dark' ? '☀️' : '🌙';
+        }
+    </script>
+</body>
+</html>
+
